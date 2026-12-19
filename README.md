@@ -4,7 +4,13 @@ PassGuard is a beginner-friendly command-line password strength checker built wi
 
 ## Run
 
-Windows:
+Desktop UI (Windows, macOS, or Linux):
+
+```bash
+python passguard.py --gui
+```
+
+Command line (Windows):
 
 ```powershell
 python -m venv .venv

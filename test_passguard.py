@@ -4,6 +4,7 @@ import io
 import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
+import sys
 
 import passguard
 
@@ -58,6 +59,21 @@ class TestPassGuardRules(unittest.TestCase):
         self.assertFalse(result["is_common"])
         self.assertEqual(result["tips"], [])
 
+    def test_password_checklist_matches_scoring_rules(self) -> None:
+        checks = passguard.get_password_checks("Abcdef12")
+        self.assertEqual(
+            checks,
+            [
+                ("At least 8 characters", True),
+                ("12+ characters (bonus point)", False),
+                ("Lowercase letter", True),
+                ("Uppercase letter", True),
+                ("Number", True),
+                ("Symbol", False),
+            ],
+        )
+        self.assertTrue(passguard.get_password_checks("Abcdefgh12!x")[1][1])
+
     def test_main_uses_getpass_and_never_prints_password(self) -> None:
         sample = "Un1que!Sample#2026"
         buffer = io.StringIO()
@@ -68,6 +84,12 @@ class TestPassGuardRules(unittest.TestCase):
         output = buffer.getvalue()
         self.assertNotIn(sample, output)
         self.assertIn("Strength: Strong (Score: 6/6)", output)
+
+    def test_main_launches_gui_when_requested(self) -> None:
+        with patch.object(sys, "argv", ["passguard.py", "--gui"]):
+            with patch("passguard.launch_gui") as mock_launch:
+                passguard.main()
+        mock_launch.assert_called_once_with()
 
 
 if __name__ == "__main__":
